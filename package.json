@@ -1,0 +1,26 @@
+{
+  "name": "podcraft",
+  "version": "1.0.0",
+  "description": "Multi-podcast production toolkit",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "generate": "node tools/generate-podcast.mjs",
+    "research": "node tools/tavily-research.mjs",
+    "cli": "node tools/podcraft-cli.mjs",
+    "seed": "node tools/seed-dev.mjs",
+    "prisma:generate": "cd site && npx prisma generate",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.988.0",
+    "@prisma/client": "^7.4.0",
+    "@tavily/core": "^0.7.1",
+    "dotenv": "^17.2.4"
+  }
+}

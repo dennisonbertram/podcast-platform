@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Series {
+  id                   String    @id @default(cuid())
+  title                String
+  subtitle             String?
+  slug                 String    @unique
+  description          String?
+  hook                 String
+  accentColor          String    @default("#999999")
+  episodeCount         Int       @default(0)
+  totalDurationSeconds Int       @default(0)
+  coverImageUrl        String?
+  sortOrder            Int       @default(0)
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  episodes             Episode[]
+
+  @@map("series")
+}
+
+model Episode {
+  id               String             @id @default(cuid())
+  seriesId         String
+  series           Series             @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  number           Int
+  title            String
+  slug             String
+  teaser           String?
+  transcript       String?
+  durationSeconds  Int                @default(0)
+  audioUrl         String?
+  audioUploadedAt  DateTime?
+  status           EpisodeStatus      @default(DRAFT)
+  publishedAt      DateTime?
+  sortOrder        Int                @default(0)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  playbackProgress PlaybackProgress[]
+
+  @@unique([seriesId, slug])
+  @@unique([seriesId, number])
+  @@index([seriesId, status, number])
+  @@map("episodes")
+}
+
+enum EpisodeStatus {
+  DRAFT
+  AUDIO_PENDING
+  PUBLISHED
+}
+
+model PlaybackProgress {
+  id              String   @id @default(cuid())
+  visitorId       String
+  episodeId       String
+  episode         Episode  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  positionSeconds Int      @default(0)
+  completed       Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+
+  @@unique([visitorId, episodeId])
+  @@index([visitorId, episodeId])
+  @@map("playback_progress")
+}
